@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Product List</title>
+  <style>
+    .product {
+      border: 1px solid #ccc;
+      margin: 10px;
+      padding: 10px;
+      width: 250px;
+      display: inline-block;
+      vertical-align: top;
+    }
+    img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    button {
+      background-color: green;
+      color: white;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Available Products</h2>
+  <div id="productList"></div>
+
+  <script>
+    fetch('api.php?action=getProducts')
+      .then(response => response.json())
+      .then(products => {
+        const container = document.getElementById('productList');
+        products.forEach(product => {
+          const box = document.createElement('div');
+          box.className = 'product';
+          box.innerHTML = `
+            <img src="${product.image_url}" alt="${product.name}" />
+            <h3>${product.name}</h3>
+            <p>${product.description}</p>
+            <p><strong>$${product.price}</strong></p>
+            <button onclick="addToCart(${product.id})">Add to Cart</button>
+          `;
+          container.appendChild(box);
+        });
+      });
+
+    function addToCart(id) {
+      fetch('api.php?action=addToCart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      })
+      .then(res => res.json())
+      .then(data => alert(data.message || data.error));
+    }
+  </script>
+</body>
+</html>
